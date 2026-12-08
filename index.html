@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-mail Global Mapper — Engesat</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #eef2f6;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased">
+
+  <!-- Barra superior de ações (não é copiada no e-mail) -->
+  <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="min-w-0 flex-1">
+        <p id="ui-subject-label" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Assunto sugerido</p>
+        <p id="subject-text" class="truncate text-sm font-semibold text-slate-800">
+          Global Mapper | Renovação de licença e novidades no licenciamento
+        </p>
+      </div>
+      <div class="flex flex-wrap shrink-0 items-center gap-2">
+        <button
+          id="lang-toggle-btn"
+          type="button"
+          class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 active:scale-[0.98]"
+        >
+          Traduzir para Espanhol
+        </button>
+        <button
+          id="copy-subject-btn"
+          type="button"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
+        >
+          Copiar assunto
+        </button>
+        <button
+          id="copy-email-btn"
+          type="button"
+          class="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-800 active:scale-[0.98]"
+        >
+          Copiar e-mail completo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast de confirmação -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-5 left-1/2 z-30 -translate-x-1/2 translate-y-4 rounded-full bg-slate-900 px-5 py-2.5 text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200"
+  >
+    Copiado!
+  </div>
+
+  <!-- Área principal -->
+  <main class="mx-auto max-w-3xl px-3 py-6 sm:px-6 sm:py-8">
+
+    <!-- Painel de personalização rápida (opcional) -->
+    <section aria-label="Personalização do e-mail" class="mx-auto mb-5 max-w-[640px] rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">Personalizar informações (opcional)</h2>
+          <p class="text-xs text-slate-500">Se deixar qualquer campo em branco, o texto padrão será usado automaticamente.</p>
+        </div>
+        <button
+          id="clear-fields-btn"
+          type="button"
+          class="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-800"
+        >
+          Limpar tudo (padrão)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div>
+          <label for="input-client" class="mb-1 block text-xs font-semibold text-slate-600">
+            Nome do cliente / empresa
+          </label>
+          <input
+            id="input-client"
+            type="text"
+            placeholder="Ex: GeoSul Engenharia"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+          />
+        </div>
+
+        <div>
+          <label for="input-expiry" class="mb-1 block text-xs font-semibold text-slate-600">
+            Data de expiração
+          </label>
+          <input
+            id="input-expiry"
+            type="text"
+            placeholder="Ex: 20/12/2026"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+          />
+        </div>
+
+        <div>
+          <label for="input-sender" class="mb-1 block text-xs font-semibold text-slate-600">
+            Remetente (vazio = Laurent Martin)
+          </label>
+          <input
+            id="input-sender"
+            type="text"
+            placeholder="Ex: Felipe Aguiar Martin"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+          />
+        </div>
+      </div>
+    </section>
+
+    <p class="mb-3 text-center text-xs text-slate-500">
+      Clique em <strong>Copiar e-mail completo</strong> acima e cole (Ctrl+V / Cmd+V) direto no Gmail ou Outlook.
+    </p>
+
+    <!-- Conteúdo copiável com estilos inline compatíveis com clientes de e-mail -->
+    <div id="email-content" style="max-width: 640px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #dbe4ee; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b;">
+
+      <!-- Cabeçalho colorido -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background: linear-gradient(135deg, #0f2942 0%, #1d5ca8 100%); background-color: #0f2942;">
+        <tr>
+          <td style="padding: 28px 32px 26px 32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td>
+                  <span id="email-kicker" style="display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #93c5fd;">
+                    Engesat &bull; Global Mapper América Latina
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding-top: 10px;">
+                  <h1 id="email-title" style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 700; color: #ffffff;">
+                    Suporte e manutenção da sua licença Global Mapper
+                  </h1>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding-top: 14px;">
+                  <span id="email-badge" style="display: inline-block; background-color: #f59e0b; color: #1e1b18; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px;">
+                    Aviso: vencimento próximo ou expirado
+                  </span>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Corpo principal -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff;">
+        <tr>
+          <td style="padding: 28px 32px 12px 32px; font-size: 15px; line-height: 1.65; color: #334155;">
+            <p id="email-greeting" style="margin: 0 0 14px 0; font-weight: 600; color: #0f172a;">Olá,</p>
+            <p id="email-intro" style="margin: 0 0 14px 0;">
+              Passando para avisar que o período de suporte e manutenção da sua licença do <strong>Global Mapper</strong> está próximo do vencimento — ou já venceu recentemente.
+            </p>
+            <p id="email-benefits" style="margin: 0;">
+              Manter a renovação em dia garante acesso contínuo às <strong style="color: #0f2942;">atualizações do software</strong> e ao <strong style="color: #0f2942;">suporte técnico da Engesat</strong>, evitando interrupções nos seus projetos.
+            </p>
+          </td>
+        </tr>
+
+        <!-- Bloco destaque: Novo licenciamento -->
+        <tr>
+          <td style="padding: 16px 32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #eff6ff; border-left: 4px solid #2563eb; border-radius: 6px;">
+              <tr>
+                <td style="padding: 16px 20px; font-size: 14px; line-height: 1.6; color: #1e3a5f;">
+                  <p id="email-licensing-title" style="margin: 0 0 6px 0; font-size: 15px; font-weight: 700; color: #1e40af;">
+                    Como funciona o novo modelo de licenciamento
+                  </p>
+                  <p id="email-licensing-body" style="margin: 0;">
+                    Para novas aquisições, o Global Mapper passou a adotar a <strong>assinatura anual</strong> via <strong>Blue Marble Hub</strong>. Na prática, isso dá mais flexibilidade para você gerenciar ativações e transferir licenças entre máquinas quando precisar.
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Título dos níveis -->
+        <tr>
+          <td style="padding: 12px 32px 8px 32px;">
+            <p id="email-tiers-title" style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;">
+              Conheça os três níveis de assinatura
+            </p>
+            <p id="email-tiers-subtitle" style="margin: 4px 0 0 0; font-size: 13px; color: #64748b;">
+              Escolha de acordo com as ferramentas que a sua equipe utiliza no dia a dia:
+            </p>
+          </td>
+        </tr>
+
+        <!-- Card 1: Essencial -->
+        <tr>
+          <td style="padding: 8px 32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0284c7; border-radius: 8px;">
+              <tr>
+                <td style="padding: 16px 20px;">
+                  <span id="tier1-badge" style="display: inline-block; background-color: #e0f2fe; color: #0369a1; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Essencial
+                  </span>
+                  <p id="tier1-desc" style="margin: 8px 0 8px 0; font-size: 13px; color: #475569;">
+                    Para a rotina diária de mapeamento e conversão de dados:
+                  </p>
+                  <ul id="tier1-list" style="margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: #334155;">
+                    <li>Visualização de dados vetoriais, raster e elevação</li>
+                    <li>Edição e conversão entre centenas de formatos</li>
+                    <li>Georreferenciamento, análises espaciais e GPS/GNSS</li>
+                    <li>Scripts e automação básica</li>
+                  </ul>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Card 2: Avançado -->
+        <tr>
+          <td style="padding: 8px 32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f0fdfa; border: 1px solid #ccfbf1; border-left: 4px solid #0d9488; border-radius: 8px;">
+              <tr>
+                <td style="padding: 16px 20px;">
+                  <span id="tier2-badge" style="display: inline-block; background-color: #ccfbf1; color: #0f766e; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Avançado
+                  </span>
+                  <p id="tier2-desc" style="margin: 8px 0 8px 0; font-size: 13px; color: #475569;">
+                    Inclui todos os recursos do Essencial, mais:
+                  </p>
+                  <ul id="tier2-list" style="margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: #334155;">
+                    <li>Processamento Digital de Imagens (PDI) e análises raster avançadas</li>
+                    <li>Modelos Digitais de Terreno (MDT/MDS) e ferramentas de terreno</li>
+                    <li>Séries temporais e automação com ModelBuilder</li>
+                  </ul>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Card 3: Profissional -->
+        <tr>
+          <td style="padding: 8px 32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #eef2ff; border: 1px solid #e0e7ff; border-left: 4px solid #4f46e5; border-radius: 8px;">
+              <tr>
+                <td style="padding: 16px 20px;">
+                  <span id="tier3-badge" style="display: inline-block; background-color: #e0e7ff; color: #3730a3; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Profissional
+                  </span>
+                  <p id="tier3-desc" style="margin: 8px 0 8px 0; font-size: 13px; color: #475569;">
+                    A suíte completa, somando aos anteriores:
+                  </p>
+                  <ul id="tier3-list" style="margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: #334155;">
+                    <li>Processamento e classificação LiDAR (nuvens de pontos LAS/LAZ)</li>
+                    <li>Fotogrametria com drones, ortomosaicos e modelos 3D</li>
+                    <li>Extração automática de feições e fluxos para engenharia e mineração</li>
+                  </ul>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Nota de upgrade -->
+        <tr>
+          <td style="padding: 10px 32px 6px 32px; font-size: 13.5px; line-height: 1.6; color: #475569;">
+            <p id="email-upgrade-note" style="margin: 0; font-style: italic;">
+              Já utiliza o Global Mapper e quer migrar para um nível superior? Consulte-nos sobre as opções de upgrade para a sua licença.
+            </p>
+          </td>
+        </tr>
+
+        <!-- Botão CTA -->
+        <tr>
+          <td align="center" style="padding: 20px 32px 14px 32px;">
+            <a
+              id="email-cta-btn"
+              href="https://www.engesat.com.br/global-mapper/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="display: inline-block; background-color: #1d5ca8; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; padding: 13px 26px; border-radius: 8px;"
+            >
+              Conferir detalhes na página da Engesat
+            </a>
+          </td>
+        </tr>
+
+        <!-- Fechamento e assinatura -->
+        <tr>
+          <td style="padding: 10px 32px 28px 32px; font-size: 14.5px; line-height: 1.65; color: #334155;">
+            <p id="email-closing" style="margin: 0 0 18px 0; text-align: center; font-size: 14px; color: #475569;">
+              Para verificar o status da sua licença ou receber uma proposta de renovação, <strong>basta responder a este e-mail</strong>.
+            </p>
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top: 1px solid #e2e8f0;">
+              <tr>
+                <td style="padding-top: 18px;">
+                  <p id="email-signoff" style="margin: 0 0 4px 0; font-size: 14px; color: #475569;">Atenciosamente,</p>
+                  <p id="email-sender" style="margin: 0; font-size: 15px; font-weight: 700; color: #0f2942;">Laurent Martin</p>
+                  <p id="email-role" style="margin: 2px 0 0 0; font-size: 13px; color: #64748b;">
+                    Engesat &bull; Representante Global Mapper na América Latina
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+  </main>
+
+  <script>
+    const toastEl = document.getElementById('toast');
+    const langToggleBtn = document.getElementById('lang-toggle-btn');
+    const copySubjectBtn = document.getElementById('copy-subject-btn');
+    const copyEmailBtn = document.getElementById('copy-email-btn');
+    const clearFieldsBtn = document.getElementById('clear-fields-btn');
+
+    const inputClient = document.getElementById('input-client');
+    const inputExpiry = document.getElementById('input-expiry');
+    const inputSender = document.getElementById('input-sender');
+
+    const subjectTextEl = document.getElementById('subject-text');
+    const emailContentEl = document.getElementById('email-content');
+    const emailKickerEl = document.getElementById('email-kicker');
+    const emailTitleEl = document.getElementById('email-title');
+    const emailBadgeEl = document.getElementById('email-badge');
+    const emailGreetingEl = document.getElementById('email-greeting');
+    const emailIntroEl = document.getElementById('email-intro');
+    const emailBenefitsEl = document.getElementById('email-benefits');
+    const emailLicensingTitleEl = document.getElementById('email-licensing-title');
+    const emailLicensingBodyEl = document.getElementById('email-licensing-body');
+    const emailTiersTitleEl = document.getElementById('email-tiers-title');
+    const emailTiersSubtitleEl = document.getElementById('email-tiers-subtitle');
+    const tier1BadgeEl = document.getElementById('tier1-badge');
+    const tier1DescEl = document.getElementById('tier1-desc');
+    const tier1ListEl = document.getElementById('tier1-list');
+    const tier2BadgeEl = document.getElementById('tier2-badge');
+    const tier2DescEl = document.getElementById('tier2-desc');
+    const tier2ListEl = document.getElementById('tier2-list');
+    const tier3BadgeEl = document.getElementById('tier3-badge');
+    const tier3DescEl = document.getElementById('tier3-desc');
+    const tier3ListEl = document.getElementById('tier3-list');
+    const emailUpgradeNoteEl = document.getElementById('email-upgrade-note');
+    const emailCtaBtnEl = document.getElementById('email-cta-btn');
+    const emailClosingEl = document.getElementById('email-closing');
+    const emailSignoffEl = document.getElementById('email-signoff');
+    const emailSenderEl = document.getElementById('email-sender');
+    const emailRoleEl = document.getElementById('email-role');
+
+    const DEFAULT_SENDER = 'Laurent Martin';
+    let currentLang = 'pt';
+
+    const I18N = {
+      pt: {
+        langBtn: 'Traduzir para Espanhol',
+        kicker: 'Engesat • Global Mapper América Latina',
+        title: 'Suporte e manutenção da sua licença Global Mapper',
+        subjectDefault: 'Global Mapper | Renovação de licença e novidades no licenciamento',
+        subjectClient: () => 'Global Mapper | Renovação de licença e novidades no licenciamento',
+        subjectExpiry: () => 'Global Mapper | Renovação de licença e novidades no licenciamento',
+        subjectClientExpiry: () => 'Global Mapper | Renovação de licença e novidades no licenciamento',
+        badgeDefault: 'Aviso: vencimento próximo ou expirado',
+        badgeExpiry: (e) => `Vencimento da licença: ${e}`,
+        greetingDefault: 'Olá,',
+        greetingClient: (c) => `Olá, ${c},`,
+        introDefault: 'Passando para avisar que o período de suporte e manutenção da sua licença do <strong>Global Mapper</strong> está próximo do vencimento — ou já venceu recentemente.',
+        introExpiry: (e) => `Passando para avisar que o período de suporte e manutenção da sua licença do <strong>Global Mapper</strong> tem vencimento em <strong>${e}</strong>.`,
+        benefits: 'Manter a renovação em dia garante acesso contínuo às <strong style="color: #0f2942;">atualizações do software</strong> e ao <strong style="color: #0f2942;">suporte técnico da Engesat</strong>, evitando interrupções nos seus projetos.',
+        licensingTitle: 'Como funciona o novo modelo de licenciamento',
+        licensingBody: 'Para novas aquisições, o Global Mapper passou a adotar a <strong>assinatura anual</strong> via <strong>Blue Marble Hub</strong>. Na prática, isso dá mais flexibilidade para você gerenciar ativações e transferir licenças entre máquinas quando precisar.',
+        tiersTitle: 'Conheça os três níveis de assinatura',
+        tiersSubtitle: 'Escolha de acordo com as ferramentas que a sua equipe utiliza no dia a dia:',
+        tier1Badge: 'Essencial',
+        tier1Desc: 'Para a rotina diária de mapeamento e conversão de dados:',
+        tier1Items: [
+          'Visualização de dados vetoriais, raster e elevação',
+          'Edição e conversão entre centenas de formatos',
+          'Georreferenciamento, análises espaciais e GPS/GNSS',
+          'Scripts e automação básica'
+        ],
+        tier2Badge: 'Avançado',
+        tier2Desc: 'Inclui todos os recursos do Essencial, mais:',
+        tier2Items: [
+          'Processamento Digital de Imagens (PDI) e análises raster avançadas',
+          'Modelos Digitais de Terreno (MDT/MDS) e ferramentas de terreno',
+          'Séries temporais e automação com ModelBuilder'
+        ],
+        tier3Badge: 'Profissional',
+        tier3Desc: 'A suíte completa, somando aos anteriores:',
+        tier3Items: [
+          'Processamento e classificação LiDAR (nuvens de pontos LAS/LAZ)',
+          'Fotogrametria com drones, ortomosaicos e modelos 3D',
+          'Extração automática de feições e fluxos para engenharia e mineração'
+        ],
+        upgradeNote: 'Já utiliza o Global Mapper e quer migrar para um nível superior? Consulte-nos sobre as opções de upgrade para a sua licença.',
+        cta: 'Conferir detalhes na página da Engesat',
+        closing: 'Para verificar o status da sua licença ou receber uma proposta de renovação, <strong>basta responder a este e-mail</strong>.',
+        signoff: 'Atenciosamente,',
+        role: 'Engesat • Representante Global Mapper na América Latina',
+        toastLang: 'E-mail traduzido para Português!'
+      },
+      es: {
+        langBtn: 'Voltar para Português',
+        kicker: 'Engesat • Global Mapper América Latina',
+        title: 'Soporte y mantenimiento de su licencia Global Mapper',
+        subjectDefault: 'Global Mapper | Renovación de licencia y novedades en el licenciamiento',
+        subjectClient: () => 'Global Mapper | Renovación de licencia y novedades en el licenciamiento',
+        subjectExpiry: () => 'Global Mapper | Renovación de licencia y novedades en el licenciamiento',
+        subjectClientExpiry: () => 'Global Mapper | Renovación de licencia y novedades en el licenciamiento',
+        badgeDefault: 'Aviso: vencimiento próximo o expirado',
+        badgeExpiry: (e) => `Vencimiento de la licencia: ${e}`,
+        greetingDefault: 'Hola,',
+        greetingClient: (c) => `Hola, ${c},`,
+        introDefault: 'Le escribimos para avisarle que el período de soporte y mantenimiento de su licencia de <strong>Global Mapper</strong> está próximo a vencer — o ya venció recientemente.',
+        introExpiry: (e) => `Le escribimos para avisarle que el período de soporte y mantenimiento de su licencia de <strong>Global Mapper</strong> tiene fecha de vencimiento el <strong>${e}</strong>.`,
+        benefits: 'Mantener la renovación al día garantiza acceso continuo a las <strong style="color: #0f2942;">actualizaciones del software</strong> y al <strong style="color: #0f2942;">soporte técnico de Engesat</strong>, evitando interrupciones en sus proyectos.',
+        licensingTitle: 'Cómo funciona el nuevo modelo de licenciamiento',
+        licensingBody: 'Para nuevas adquisiciones, Global Mapper pasó a adoptar la <strong>suscripción anual</strong> mediante <strong>Blue Marble Hub</strong>. En la práctica, esto le brinda mayor flexibilidad para administrar activaciones y transferir licencias entre equipos cuando lo necesite.',
+        tiersTitle: 'Conozca los tres niveles de suscripción',
+        tiersSubtitle: 'Elija según las herramientas que su equipo utiliza en el día a día:',
+        tier1Badge: 'Esencial',
+        tier1Desc: 'Para la rutina diaria de mapeo y conversión de datos:',
+        tier1Items: [
+          'Visualización de datos vectoriales, ráster y de elevación',
+          'Edición y conversión entre cientos de formatos',
+          'Georreferenciación, análisis espaciales y GPS/GNSS',
+          'Scripts y automatización básica'
+        ],
+        tier2Badge: 'Avanzado',
+        tier2Desc: 'Incluye todas las herramientas de Esencial, más:',
+        tier2Items: [
+          'Procesamiento Digital de Imágenes (PDI) y análisis ráster avanzados',
+          'Modelos Digitales del Terreno (MDT/MDS) y herramientas de terreno',
+          'Series temporales y automatización con ModelBuilder'
+        ],
+        tier3Badge: 'Profesional',
+        tier3Desc: 'La suite completa, sumando a los anteriores:',
+        tier3Items: [
+          'Procesamiento y clasificación LiDAR (nubes de puntos LAS/LAZ)',
+          'Fotogrametría con drones, ortomosaicos y modelos 3D',
+          'Extracción automática de entidades y flujos para ingeniería y minería'
+        ],
+        upgradeNote: '¿Ya utiliza Global Mapper y desea migrar a un nivel superior? Consúltenos sobre las opciones de upgrade disponibles para su licencia.',
+        cta: 'Ver detalles en la página de Engesat',
+        closing: 'Para verificar el estado de su licencia o recibir una propuesta de renovación, <strong>basta con responder a este correo</strong>.',
+        signoff: 'Atentamente,',
+        role: 'Engesat • Representante de Global Mapper en América Latina',
+        toastLang: '¡Correo traducido al Español!'
+      }
+    };
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderList(ulEl, items) {
+      ulEl.innerHTML = items.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+    }
+
+    function updateEmailPreview() {
+      const t = I18N[currentLang];
+      const client = inputClient.value.trim();
+      const expiry = inputExpiry.value.trim();
+      const sender = inputSender.value.trim();
+
+      langToggleBtn.textContent = t.langBtn;
+      emailKickerEl.textContent = t.kicker;
+      emailTitleEl.textContent = t.title;
+      emailBenefitsEl.innerHTML = t.benefits;
+      emailLicensingTitleEl.textContent = t.licensingTitle;
+      emailLicensingBodyEl.innerHTML = t.licensingBody;
+      emailTiersTitleEl.textContent = t.tiersTitle;
+      emailTiersSubtitleEl.textContent = t.tiersSubtitle;
+
+      tier1BadgeEl.textContent = t.tier1Badge;
+      tier1DescEl.textContent = t.tier1Desc;
+      renderList(tier1ListEl, t.tier1Items);
+
+      tier2BadgeEl.textContent = t.tier2Badge;
+      tier2DescEl.textContent = t.tier2Desc;
+      renderList(tier2ListEl, t.tier2Items);
+
+      tier3BadgeEl.textContent = t.tier3Badge;
+      tier3DescEl.textContent = t.tier3Desc;
+      renderList(tier3ListEl, t.tier3Items);
+
+      emailUpgradeNoteEl.textContent = t.upgradeNote;
+      emailCtaBtnEl.textContent = t.cta;
+      emailClosingEl.innerHTML = t.closing;
+      emailSignoffEl.textContent = t.signoff;
+      emailRoleEl.textContent = t.role;
+
+      emailGreetingEl.textContent = client ? t.greetingClient(client) : t.greetingDefault;
+
+      if (expiry) {
+        subjectTextEl.textContent = client
+          ? t.subjectClientExpiry(client, expiry)
+          : t.subjectExpiry(expiry);
+        emailBadgeEl.textContent = t.badgeExpiry(expiry);
+        emailIntroEl.innerHTML = t.introExpiry(escapeHtml(expiry));
+      } else {
+        subjectTextEl.textContent = client
+          ? t.subjectClient(client)
+          : t.subjectDefault;
+        emailBadgeEl.textContent = t.badgeDefault;
+        emailIntroEl.innerHTML = t.introDefault;
+      }
+
+      emailSenderEl.textContent = sender || DEFAULT_SENDER;
+    }
+
+    langToggleBtn.addEventListener('click', () => {
+      currentLang = currentLang === 'pt' ? 'es' : 'pt';
+      updateEmailPreview();
+      showToast(I18N[currentLang].toastLang);
+    });
+
+    inputClient.addEventListener('input', updateEmailPreview);
+    inputExpiry.addEventListener('input', updateEmailPreview);
+    inputSender.addEventListener('input', updateEmailPreview);
+
+    clearFieldsBtn.addEventListener('click', () => {
+      inputClient.value = '';
+      inputExpiry.value = '';
+      inputSender.value = '';
+      updateEmailPreview();
+      showToast('Campos limpos! Usando texto padrão.');
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-4');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-4');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function fallbackCopyNode(node) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const ok = document.execCommand('copy');
+      sel.removeAllRanges();
+      return ok;
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    copySubjectBtn.addEventListener('click', async () => {
+      const currentSubject = subjectTextEl.innerText.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(currentSubject);
+          showToast('Assunto copiado!');
+          return;
+        }
+      } catch (_) {}
+      if (fallbackCopyText(currentSubject)) {
+        showToast('Assunto copiado!');
+      } else {
+        showToast('Selecione o assunto e copie com Ctrl+C.');
+      }
+    });
+
+    copyEmailBtn.addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          const htmlBlob = new Blob([emailContentEl.outerHTML], { type: 'text/html' });
+          const textBlob = new Blob([emailContentEl.innerText], { type: 'text/plain' });
+          await navigator.clipboard.write([
+            new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })
+          ]);
+          showToast('E-mail formatado copiado! Cole no Gmail ou Outlook.');
+          return;
+        }
+      } catch (_) {}
+
+      if (fallbackCopyNode(emailContentEl)) {
+        showToast('E-mail formatado copiado! Cole no Gmail ou Outlook.');
+      } else {
+        showToast('Selecione o e-mail e copie com Ctrl+C.');
+      }
+    });
+
+    updateEmailPreview();
+  </script>
+</body>
+</html>
