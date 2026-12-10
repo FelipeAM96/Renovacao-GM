@@ -127,6 +127,32 @@
     <!-- Conteúdo copiável com estilos inline compatíveis com clientes de e-mail -->
     <div id="email-content" style="max-width: 640px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #dbe4ee; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b;">
 
+      <!-- Barra superior de logomarcas -->
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff; border-bottom: 1px solid #e2e8f0;">
+        <tr>
+          <td style="padding: 16px 32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="left" valign="middle" style="padding-right: 12px;">
+                  <img
+                    src="https://www.engesat.com.br/wp-content/uploads/2024/12/engesat-logomarca.png"
+                    alt="Engesat"
+                    style="display: block; max-height: 44px; width: auto; max-width: 100%; border: 0;"
+                  />
+                </td>
+                <td align="right" valign="middle" style="padding-left: 12px;">
+                  <img
+                    src="https://www.engesat.com.br/wp-content/uploads/GlobalMapper_Certified_Reseller_Badge.png"
+                    alt="Global Mapper Certified Reseller"
+                    style="display: block; max-height: 52px; width: auto; max-width: 100%; border: 0;"
+                  />
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
       <!-- Cabeçalho colorido -->
       <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background: linear-gradient(135deg, #0f2942 0%, #1d5ca8 100%); background-color: #0f2942;">
         <tr>
@@ -169,6 +195,27 @@
             <p id="email-benefits" style="margin: 0;">
               Manter a renovação em dia garante acesso contínuo às <strong style="color: #0f2942;">atualizações do software</strong> e ao <strong style="color: #0f2942;">suporte técnico da Engesat</strong>, evitando interrupções nos seus projetos.
             </p>
+          </td>
+        </tr>
+
+        <!-- Bloco de alerta vermelho: Risco de perda da licença -->
+        <tr>
+          <td style="padding: 14px 32px 6px 32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #fef2f2; border: 1px solid #fecaca; border-left: 5px solid #dc2626; border-radius: 8px;">
+              <tr>
+                <td style="padding: 16px 20px; font-size: 14px; line-height: 1.65; color: #7f1d1d;">
+                  <p id="email-alert-title" style="margin: 0 0 8px 0; font-size: 14.5px; font-weight: 700; color: #b91c1c;">
+                    Atenção: risco de perda definitiva da licença
+                  </p>
+                  <p id="email-alert-body1" style="margin: 0 0 8px 0;">
+                    Ficar sem o suporte e a manutenção ativos traz o risco real de <strong>perder a sua licença sem possibilidade de restauração</strong>.
+                  </p>
+                  <p id="email-alert-body2" style="margin: 0;">
+                    Embora o modelo atual seja de <strong>subscrição anual</strong>, ele trouxe melhorias importantes: <strong>atualizações do software ao longo do ano</strong>, <strong>gestão simplificada de licenças e usuários</strong> e <strong>suporte para uso offline</strong>.
+                  </p>
+                </td>
+              </tr>
+            </table>
           </td>
         </tr>
 
@@ -339,6 +386,9 @@
     const emailGreetingEl = document.getElementById('email-greeting');
     const emailIntroEl = document.getElementById('email-intro');
     const emailBenefitsEl = document.getElementById('email-benefits');
+    const emailAlertTitleEl = document.getElementById('email-alert-title');
+    const emailAlertBody1El = document.getElementById('email-alert-body1');
+    const emailAlertBody2El = document.getElementById('email-alert-body2');
     const emailLicensingTitleEl = document.getElementById('email-licensing-title');
     const emailLicensingBodyEl = document.getElementById('email-licensing-body');
     const emailTiersTitleEl = document.getElementById('email-tiers-title');
@@ -378,6 +428,9 @@
         introDefault: 'Passando para avisar que o período de suporte e manutenção da sua licença do <strong>Global Mapper</strong> está próximo do vencimento — ou já venceu recentemente.',
         introExpiry: (e) => `Passando para avisar que o período de suporte e manutenção da sua licença do <strong>Global Mapper</strong> tem vencimento em <strong>${e}</strong>.`,
         benefits: 'Manter a renovação em dia garante acesso contínuo às <strong style="color: #0f2942;">atualizações do software</strong> e ao <strong style="color: #0f2942;">suporte técnico da Engesat</strong>, evitando interrupções nos seus projetos.',
+        alertTitle: 'Atenção: risco de perda definitiva da licença',
+        alertBody1: 'Ficar sem o suporte e a manutenção ativos traz o risco real de <strong>perder a sua licença sem possibilidade de restauração</strong>.',
+        alertBody2: 'Embora o modelo atual seja de <strong>subscrição anual</strong>, ele trouxe melhorias importantes: <strong>atualizações do software ao longo do ano</strong>, <strong>gestão simplificada de licenças e usuários</strong> e <strong>suporte para uso offline</strong>.',
         licensingTitle: 'Como funciona o novo modelo de licenciamento',
         licensingBody: 'Para novas aquisições, o Global Mapper passou a adotar a <strong>assinatura anual</strong> via <strong>Blue Marble Hub</strong>. Na prática, isso dá mais flexibilidade para você gerenciar ativações e transferir licenças entre máquinas quando precisar.',
         tiersTitle: 'Conheça os três níveis de assinatura',
@@ -426,6 +479,9 @@
         introDefault: 'Le escribimos para avisarle que el período de soporte y mantenimiento de su licencia de <strong>Global Mapper</strong> está próximo a vencer — o ya venció recientemente.',
         introExpiry: (e) => `Le escribimos para avisarle que el período de soporte y mantenimiento de su licencia de <strong>Global Mapper</strong> tiene fecha de vencimiento el <strong>${e}</strong>.`,
         benefits: 'Mantener la renovación al día garantiza acceso continuo a las <strong style="color: #0f2942;">actualizaciones del software</strong> y al <strong style="color: #0f2942;">soporte técnico de Engesat</strong>, evitando interrupciones en sus proyectos.',
+        alertTitle: 'Atención: riesgo de pérdida definitiva de la licencia',
+        alertBody1: 'Permanecer sin soporte y mantenimiento activos conlleva el riesgo real de <strong>perder su licencia sin posibilidad de restauración</strong>.',
+        alertBody2: 'Aunque el modelo actual funciona mediante <strong>suscripción anual</strong>, trajo mejoras importantes: <strong>actualizaciones del software durante todo el año</strong>, <strong>gestión simplificada de licencias y usuarios</strong> y <strong>soporte para uso offline</strong>.',
         licensingTitle: 'Cómo funciona el nuevo modelo de licenciamiento',
         licensingBody: 'Para nuevas adquisiciones, Global Mapper pasó a adoptar la <strong>suscripción anual</strong> mediante <strong>Blue Marble Hub</strong>. En la práctica, esto le brinda mayor flexibilidad para administrar activaciones y transferir licencias entre equipos cuando lo necesite.',
         tiersTitle: 'Conozca los tres niveles de suscripción',
@@ -483,6 +539,9 @@
       emailKickerEl.textContent = t.kicker;
       emailTitleEl.textContent = t.title;
       emailBenefitsEl.innerHTML = t.benefits;
+      emailAlertTitleEl.textContent = t.alertTitle;
+      emailAlertBody1El.innerHTML = t.alertBody1;
+      emailAlertBody2El.innerHTML = t.alertBody2;
       emailLicensingTitleEl.textContent = t.licensingTitle;
       emailLicensingBodyEl.innerHTML = t.licensingBody;
       emailTiersTitleEl.textContent = t.tiersTitle;
